@@ -47,6 +47,7 @@ export async function renderHtmlToPng({
   await writeFile(renderedHtmlPath, rewrittenHtml, "utf8");
 
   try {
+    const pngPath = path.join(rootDir, pngFile);
     const flags = [
       "--headless",
       "--disable-gpu",
