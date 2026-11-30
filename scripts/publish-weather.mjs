@@ -107,6 +107,12 @@ async function main() {
 
     run("git", ["commit", "-m", commitMessage]);
 
+    try {
+      run("git", ["pull", "--rebase", "origin", "main"]);
+    } catch (e) {
+      console.warn("git pull --rebase warning:", e?.message || e);
+    }
+
     let lastError = null;
     for (let attempt = 1; attempt <= 3; attempt += 1) {
       const push = spawnSync("git", ["push", "origin", "main"], {

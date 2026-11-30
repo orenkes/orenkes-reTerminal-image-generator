@@ -1,0 +1,71 @@
+name: Daily Weather Publish
+
+on:
+  schedule:
+    # 04:00 Israel Time (Winter UTC+2) -> 02:00 UTC
+    - cron: '0 2 * * *'
+    # 18:00 Israel Time (Winter UTC+2) -> 16:00 UTC
+    - cron: '0 16 * * *'
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'Weather slot to publish'
+        required: true
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - morning
+          - evening
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weather-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Configure Git identity
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Publish weather
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.slot }}" != "auto" ]; then
+            SLOT="${{ inputs.slot }}"
+          else
+            HOUR=$(date -u +%H)
+            if [ "$HOUR" -ge 12 ]; then
+              SLOT="evening"
+            else
+              SLOT="morning"
+            fi
+          fi
+          echo "Selected slot: $SLOT"
+          npm run "publish:$SLOT"
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          BACKGROUND_PROVIDER: openai
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          LOCATION_NAME: חולון
+          TIME_ZONE: Asia/Jerusalem

@@ -47,13 +47,18 @@ export async function renderHtmlToPng({
   await writeFile(renderedHtmlPath, rewrittenHtml, "utf8");
 
   try {
-    const pngPath = path.join(rootDir, pngFile);
-    const result = spawnSync(executablePath, [
+    const flags = [
       "--headless",
       "--disable-gpu",
       "--allow-file-access-from-files",
       `--window-size=${width},${height}`,
-      `--screenshot=${pngPath}`,
+      `--screenshot=${pngPath}`
+    ];
+    if (process.platform === "linux") {
+      flags.push("--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage");
+    }
+    const result = spawnSync(executablePath, [
+      ...flags,
       pathToFileURL(renderedHtmlPath).href
     ], {
       encoding: "utf8"
