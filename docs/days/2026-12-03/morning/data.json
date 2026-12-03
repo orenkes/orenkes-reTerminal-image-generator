@@ -1,0 +1,79 @@
+{
+  "generatedAt": "2026-12-03T00:07:17.196Z",
+  "date": "2026-12-03",
+  "slot": "morning",
+  "locationName": "חולון",
+  "lat": 32.0171,
+  "lon": 34.7454,
+  "timeZone": "Asia/Jerusalem",
+  "weather": {
+    "source": "open-meteo",
+    "locationLine": "חולון, ישראל",
+    "dateLine": "יום חמישי, 3 בדצמבר 2026",
+    "today": {
+      "summary": "ממטרים",
+      "tempRange": "15-17",
+      "humidity": 60,
+      "periods": [
+        {
+          "name": "בוקר",
+          "label": "ממטרים",
+          "icon": "rain",
+          "temp": 15
+        },
+        {
+          "name": "צהריים",
+          "label": "מעונן",
+          "icon": "partly",
+          "temp": 16
+        },
+        {
+          "name": "ערב",
+          "label": "ממטרים",
+          "icon": "rain",
+          "temp": 16
+        }
+      ]
+    },
+    "ahead": [
+      {
+        "dayLabel": "יום שישי",
+        "high": 17,
+        "low": 15,
+        "icon": "rain",
+        "label": "סופת רעמים"
+      },
+      {
+        "dayLabel": "יום שבת",
+        "high": 16,
+        "low": 13,
+        "icon": "rain",
+        "label": "ממטרים"
+      },
+      {
+        "dayLabel": "יום ראשון",
+        "high": 16,
+        "low": 14,
+        "icon": "rain",
+        "label": "ממטרים"
+      }
+    ],
+    "hero": {
+      "icon": "rain",
+      "summary": "ממטרים",
+      "tempHigh": 17,
+      "sunrise": "08:25",
+      "sunset": "18:36",
+      "wind": "רוח מתונה · 18 קמ״ש",
+      "trend": "מחר מזג דומה"
+    }
+  },
+  "background": {
+    "source": "gradient-fallback",
+    "provider": "openai",
+    "localPath": null,
+    "imageUrl": null,
+    "theme": "storm",
+    "reason": "openai failed or skipped"
+  }
+}

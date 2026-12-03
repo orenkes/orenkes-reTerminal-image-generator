@@ -1,71 +1,71 @@
 {
-  "generatedAt": "2026-12-02T13:30:32.943Z",
-  "date": "2026-12-02",
-  "slot": "evening",
+  "generatedAt": "2026-12-03T00:07:17.196Z",
+  "date": "2026-12-03",
+  "slot": "morning",
   "locationName": "חולון",
   "lat": 32.0171,
   "lon": 34.7454,
   "timeZone": "Asia/Jerusalem",
   "weather": {
-    "source": "fallback",
+    "source": "open-meteo",
     "locationLine": "חולון, ישראל",
-    "dateLine": "יום רביעי, 2 בדצמבר 2026",
+    "dateLine": "יום חמישי, 3 בדצמבר 2026",
     "today": {
-      "summary": "בהיר עד מעונן חלקית",
-      "tempRange": "19-27",
-      "humidity": 65,
+      "summary": "ממטרים",
+      "tempRange": "15-17",
+      "humidity": 60,
       "periods": [
         {
           "name": "בוקר",
-          "label": "בהיר",
-          "icon": "sun",
-          "temp": 21
+          "label": "ממטרים",
+          "icon": "rain",
+          "temp": 15
         },
         {
           "name": "צהריים",
-          "label": "מעונן חלקית",
+          "label": "מעונן",
           "icon": "partly",
-          "temp": 27
+          "temp": 16
         },
         {
           "name": "ערב",
-          "label": "נוח",
-          "icon": "partly",
-          "temp": 23
+          "label": "ממטרים",
+          "icon": "rain",
+          "temp": 16
         }
       ]
     },
     "ahead": [
       {
-        "dayLabel": "יום חמישי",
-        "high": 27,
-        "low": 19,
-        "icon": "sun",
-        "label": "בהיר"
-      },
-      {
         "dayLabel": "יום שישי",
-        "high": 26,
-        "low": 18,
-        "icon": "partly",
-        "label": "מעונן חלקית"
+        "high": 17,
+        "low": 15,
+        "icon": "rain",
+        "label": "סופת רעמים"
       },
       {
         "dayLabel": "יום שבת",
-        "high": 25,
-        "low": 17,
-        "icon": "sun",
-        "label": "בהיר"
+        "high": 16,
+        "low": 13,
+        "icon": "rain",
+        "label": "ממטרים"
+      },
+      {
+        "dayLabel": "יום ראשון",
+        "high": 16,
+        "low": 14,
+        "icon": "rain",
+        "label": "ממטרים"
       }
     ],
     "hero": {
-      "icon": "partly",
-      "summary": "בהיר ונוח",
-      "tempHigh": 27,
-      "sunrise": "05:42",
-      "sunset": "19:28",
-      "wind": "רוח קלה · 10 קמ״ש",
-      "trend": "מחר חם יותר (+1°)"
+      "icon": "rain",
+      "summary": "ממטרים",
+      "tempHigh": 17,
+      "sunrise": "08:25",
+      "sunset": "18:36",
+      "wind": "רוח מתונה · 18 קמ״ש",
+      "trend": "מחר מזג דומה"
     }
   },
   "background": {
@@ -73,7 +73,7 @@
     "provider": "openai",
     "localPath": null,
     "imageUrl": null,
-    "theme": "clear",
+    "theme": "storm",
     "reason": "openai failed or skipped"
   }
 }
