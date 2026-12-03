@@ -5,6 +5,11 @@
       "generatedAt": "2026-12-03T14:16:58.533Z",
       "path": "morning",
       "summary": "ממטרים"
+    },
+    "evening": {
+      "generatedAt": "2026-12-03T17:46:42.227Z",
+      "path": "evening",
+      "summary": "ממטרים"
     }
   },
   "alternates": []
