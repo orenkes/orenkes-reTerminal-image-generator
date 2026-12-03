@@ -112,39 +112,42 @@ export const preferredScenesByWeather = {
   sunny: ["skyHero", "suburbanStreet", "hillsideOverlook", "openRailway"],
   partlyCloudy: ["atmosphericWeather", "suburbanStreet", "cozyCanal", "hillsideOverlook"],
   cloudy: ["atmosphericWeather", "cozyCanal", "suburbanStreet", "skyHero"],
+  rain: ["cozyCanal", "suburbanStreet", "atmosphericWeather", "minimalHorizon"],
   rainy: ["cozyCanal", "suburbanStreet", "atmosphericWeather", "minimalHorizon"],
+  storm: ["atmosphericWeather", "skyHero", "openRailway"],
   stormy: ["atmosphericWeather", "skyHero", "openRailway"],
+  fog: ["atmosphericWeather", "minimalHorizon", "hillsideOverlook"],
   foggy: ["atmosphericWeather", "minimalHorizon", "hillsideOverlook"],
   snow: ["atmosphericWeather", "minimalHorizon", "suburbanStreet"]
 };
 
 export const weatherVisualMap = {
   clear: {
-    visual: "bright clear summer sky, warm sunlight, crisp visibility, soft airy atmosphere",
+    visual: "bright clear sky, warm sunlight, crisp visibility, soft airy atmosphere",
     palette: "soft sky blues, warm sunlight whites, Mediterranean greens, gentle golden highlights"
   },
   partlyCloudy: {
-    visual: "partly cloudy summer sky, soft layered clouds, gentle sunlight filtering through, bright and pleasant atmosphere",
+    visual: "partly cloudy sky, soft layered clouds, gentle sunlight filtering through, bright and pleasant atmosphere",
     palette: "light sky blues, soft whites, warm neutral highlights, Mediterranean greens"
   },
   cloudy: {
-    visual: "bright cloudy summer sky, soft layered cloud cover, diffused daylight, calm warm atmosphere, subtle sunlight filtering through the clouds",
+    visual: "overcast cloudy sky, soft layered cloud cover, diffused daylight, calm atmosphere",
     palette: "muted sky blues, soft grays, warm whites, fresh Mediterranean greens"
   },
   rain: {
-    visual: "soft rainy atmosphere, layered gray-blue clouds, wet surfaces, gentle rain haze, calm and elegant mood",
-    palette: "cool gray-blues, muted greens, soft silver highlights, subtle reflections"
+    visual: "clearly visible gentle falling rain streaks, overcast layered blue-gray rain clouds, wet glistening rooftops and foliage, soft rain mist, calm atmospheric rainy day mood",
+    palette: "cool slate blues, overcast grays, wet deep greens, soft silver rain highlights"
   },
   storm: {
-    visual: "dramatic layered storm clouds, deeper blue-gray sky, distant rain haze, atmospheric but not dark or threatening",
-    palette: "deep blue-grays, soft muted greens, subtle silver light"
+    visual: "dramatic layered storm clouds, visible falling rain, deep blue-gray stormy sky, wet glistening surfaces, atmospheric moody rainstorm",
+    palette: "deep storm blue-grays, dark slate clouds, muted wet greens, subtle silver light"
   },
   fog: {
     visual: "light mist in the air, soft atmospheric haze, muted distance, calm and dreamy feeling",
     palette: "soft gray-blues, muted whites, subtle pale greens, delicate neutral tones"
   },
   snow: {
-    visual: "soft snowy atmosphere, frosted surfaces, pale light, quiet winter calm",
+    visual: "soft snowy atmosphere, gentle falling snowflakes, frosted surfaces, pale light, quiet winter calm",
     palette: "pale cool blues, soft whites, muted gray-greens, delicate frosted highlights"
   }
 };
@@ -159,12 +162,15 @@ export const lightingMap = {
 };
 
 export function pickThemeFromWeather(weather) {
-  const summary = `${weather?.today?.summary || weather?.current?.summary || ""} ${weather?.ahead?.[0]?.label || weather?.forecast?.[0]?.label || ""}`;
-  if (/שלג|snow/i.test(summary)) return "snow";
-  if (/סופה|רעמים|storm/i.test(summary)) return "storm";
-  if (/גשם|rain/i.test(summary)) return "rain";
-  if (/ערפל|fog/i.test(summary)) return "fog";
-  if (/בהיר|clear|שמש/i.test(summary)) return "clear";
+  const todaySummary = String(weather?.today?.summary || weather?.current?.summary || "");
+  const heroIcon = String(weather?.hero?.icon || "").toLowerCase();
+  if (/שלג|snow/i.test(todaySummary) || heroIcon === "snow") return "snow";
+  if (/סופה|סופת|רעמים|ברקים|storm|thunder/i.test(todaySummary)) return "storm";
+  if (/גשם|גשום|ממטרים|טפטוף|rain|shower|drizzle/i.test(todaySummary) || heroIcon === "rain") {
+    return "rain";
+  }
+  if (/ערפל|fog/i.test(todaySummary)) return "fog";
+  if (/בהיר|clear|שמש/i.test(todaySummary) || heroIcon === "sun") return "clear";
   return "cloudy";
 }
 
@@ -196,13 +202,19 @@ export function weatherVisualDescription(weather) {
   return weatherVisualMap[theme]?.visual || WEATHER_THEMES[theme]?.visual || WEATHER_THEMES.cloudy.visual;
 }
 
-export function lightingDescription(slot) {
+export function lightingDescription(slot, theme = "clear") {
+  if (theme === "rain" || theme === "storm") {
+    if (slot === "evening") {
+      return "rainy evening dusk light, overcast twilight blue-gray sky, soft warm glow from distant windows reflecting on wet surfaces";
+    }
+    return "cool overcast rainy morning light, diffused gray-blue daylight, soft wet reflections, no direct harsh sunlight";
+  }
   return lightingMap[slot] || lightingMap.morning;
 }
 
 export function colorPaletteForWeather(weather, slot) {
   const theme = pickThemeFromWeather(weather);
-  if (slot === "evening") {
+  if (slot === "evening" && theme !== "rain" && theme !== "storm") {
     return "warm peach, soft gold, sunset orange, dusty blue, Mediterranean greens";
   }
   if (weatherVisualMap[theme]?.palette) {
@@ -323,9 +335,10 @@ export function buildOpenAiBackgroundPrompt({
   const tempFeel = temperatureFeel(weather);
   const weatherCondition = weatherConditionHe(weather);
   const weatherVisual = weatherVisualDescription(weather);
-  const lighting = lightingDescription(slot);
+  const theme = pickThemeFromWeather(weather);
+  const lighting = lightingDescription(slot, theme);
   const palette = colorPaletteForWeather(weather, slot);
-  const scene = getSceneForDate({ date: dateKey ? new Date(dateKey) : new Date(), conditionKey: pickThemeFromWeather(weather) });
+  const scene = getSceneForDate({ date: dateKey ? new Date(dateKey) : new Date(), conditionKey: theme });
   const focalElement = getFocalElementForDate(dateKey);
 
   return [

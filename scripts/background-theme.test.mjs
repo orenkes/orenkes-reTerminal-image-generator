@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import {
   buildOpenAiBackgroundPrompt,
   getSceneForDate,
-  pickStyleForDate
+  pickStyleForDate,
+  pickThemeFromWeather
 } from "./background-theme.mjs";
 
 const styleA = pickStyleForDate("2026-05-31");
@@ -60,3 +61,19 @@ assert.match(prompt, /bottom 25% to 35% of the image/i);
 assert.match(prompt, /few birds in the sky or tiny distant human silhouettes/i);
 assert.match(prompt, /keep them secondary and unobtrusive/i);
 assert.match(prompt, /do not draw any text, letters, numbers, icons, logos/i);
+
+assert.equal(pickThemeFromWeather({ today: { summary: "ממטרים" } }), "rain");
+assert.equal(pickThemeFromWeather({ today: { summary: "טפטוף קל" } }), "rain");
+assert.equal(pickThemeFromWeather({ today: { summary: "סופת רעמים" } }), "storm");
+assert.equal(pickThemeFromWeather({ today: { summary: "בהיר ברובו" }, ahead: [{ label: "ממטרים" }] }), "clear");
+
+const rainPrompt = buildOpenAiBackgroundPrompt({
+  weather: { today: { summary: "ממטרים", tempRange: "15-17" }, hero: { icon: "rain" } },
+  styleKey: "anime",
+  locationName: "חולון",
+  slot: "evening",
+  dateKey: "2026-12-03"
+});
+assert.match(rainPrompt, /falling rain/i);
+assert.match(rainPrompt, /rainy evening/i);
+assert.doesNotMatch(rainPrompt, /summer sky/i);
