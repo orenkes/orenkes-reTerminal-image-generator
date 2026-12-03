@@ -7,9 +7,16 @@ import {
 } from "./background-theme.mjs";
 
 const OPENAI_IMAGES_URL = "https://api.openai.com/v1/images/generations";
-const DEFAULT_MODEL = "gpt-image-1-mini";
+const DEFAULT_MODEL = "gpt-image-2.6-flare";
 
-const DEPRECATED_DALLE = new Set(["dall-e-2", "dall-e-3"]);
+const DEPRECATED_MODELS = new Set([
+  "dall-e-2",
+  "dall-e-3",
+  "gpt-image-1",
+  "gpt-image-1-mini",
+  "gpt-image-1.5",
+  "chatgpt-image-latest"
+]);
 
 function normalizeModel(model) {
   return String(model || DEFAULT_MODEL)
@@ -17,10 +24,10 @@ function normalizeModel(model) {
     .trim();
 }
 
-/** DALL·E retired May 2026 — map to GPT Image. */
+/** DALL·E retired May 2026 and GPT-Image 1.x retired Dec 2026 — map to active GPT Image 2.6. */
 export function resolveOpenAiImageModel(model) {
   const normalized = normalizeModel(model);
-  if (DEPRECATED_DALLE.has(normalized)) {
+  if (DEPRECATED_MODELS.has(normalized)) {
     const replacement = process.env.BACKGROUND_OPENAI_MODEL_FALLBACK || DEFAULT_MODEL;
     console.warn(
       `OpenAI: model "${normalized}" is retired; using "${replacement}" instead.`

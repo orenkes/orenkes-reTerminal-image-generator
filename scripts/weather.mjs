@@ -137,6 +137,8 @@ function parseTempHigh(tempRange) {
 
 function formatTimeLocal(isoLocal, timeZone) {
   if (!isoLocal) return "—";
+  const localMatch = String(isoLocal).match(/T(\d{2}:\d{2})(?::\d{2})?$/);
+  if (localMatch) return localMatch[1];
   return new Intl.DateTimeFormat("he-IL", {
     hour: "2-digit",
     minute: "2-digit",

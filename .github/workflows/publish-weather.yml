@@ -66,6 +66,10 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           BACKGROUND_PROVIDER: openai
+          BACKGROUND_OPENAI_MODEL: gpt-image-2.6-flare
+          BACKGROUND_FALLBACK: unsplash
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          WEATHER_PROVIDER: open-meteo
           LOCATION_NAME: חולון
           TIME_ZONE: Asia/Jerusalem
+          TZ: Asia/Jerusalem
