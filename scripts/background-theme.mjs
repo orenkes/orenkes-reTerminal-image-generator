@@ -35,9 +35,9 @@ export const WEATHER_THEMES = {
 
 export const styleMap = {
   anime:
-    "luminous scenic anime illustration in the style of Makoto Shinkai, highly detailed background art, dramatic lighting, sunbeams filtering through atmosphere, soft cel shading, power lines silhouette against a vibrant painterly sky, clean linework, nostalgic and polished anime aesthetic",
+    "luminous scenic Japanese anime illustration, highly detailed cinematic background art, dramatic atmospheric lighting, soft cel shading, power lines silhouette against a vibrant painterly sky, clean linework, nostalgic and polished anime aesthetic",
   ghibli:
-    "nostalgic scenic background art in the style of Studio Ghibli, hand-painted gouache illustration, soft warm daylight, lush green foliage, rustic charm, cozy hand-painted aesthetic, dreamlike landscape",
+    "nostalgic scenic Japanese countryside anime background art, hand-painted gouache illustration, soft natural daylight, lush green foliage, rustic charm, cozy hand-painted aesthetic, dreamlike landscape",
   watercolor:
     "delicate Japanese watercolor and ink wash scenic illustration, soft washes of color, mist and atmospheric depth, elegant minimal outlines, calm and serene mood",
   painterly:

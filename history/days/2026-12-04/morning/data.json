@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T02:58:34.381Z",
+  "generatedAt": "2026-12-04T06:23:29.487Z",
   "date": "2026-12-04",
   "slot": "morning",
   "locationName": "חולון",
@@ -12,7 +12,7 @@
     "dateLine": "יום שישי, 4 בדצמבר 2026",
     "today": {
       "summary": "ממטרים",
-      "tempRange": "15-16",
+      "tempRange": "14-16",
       "humidity": 60,
       "periods": [
         {
@@ -40,15 +40,15 @@
         "dayLabel": "יום שבת",
         "high": 16,
         "low": 13,
-        "icon": "partly",
-        "label": "מעונן חלקית"
+        "icon": "rain",
+        "label": "ממטרים"
       },
       {
         "dayLabel": "יום ראשון",
         "high": 16,
         "low": 13,
         "icon": "rain",
-        "label": "סופת רעמים"
+        "label": "ממטרים"
       },
       {
         "dayLabel": "יום שני",
@@ -69,11 +69,17 @@
     }
   },
   "background": {
-    "source": "gradient-fallback",
+    "source": "openai",
     "provider": "openai",
-    "localPath": null,
-    "imageUrl": null,
+    "localPath": "/Users/user/projects/reTerminal-image-generator/public/days/2026-12-04/morning/bg.jpg",
+    "imageUrl": "bg.jpg",
+    "model": "gpt-image-2.6-flare",
+    "style": "anime",
+    "slot": "morning",
+    "dateKey": "2026-12-04",
     "theme": "rain",
-    "reason": "openai failed or skipped"
+    "prompt": "Create one beautiful full-bleed landscape background image for a weather display, designed for an 800x480 smart screen.\n\nStyle:\nluminous scenic Japanese anime illustration, highly detailed cinematic background art, dramatic atmospheric lighting, soft cel shading, power lines silhouette against a vibrant painterly sky, clean linework, nostalgic and polished anime aesthetic\n\nOverall look:\npremium scenic background, elegant, polished, visually rich, calm and inviting, suitable for a home smart display.\n\nScene:\na calm minimal horizon scene with open sky, restrained detail, soft atmospheric haze, and a clean elegant composition.\nThe scene should feel like a peaceful, visually captivating anime scenic environment, airy, peaceful, and aesthetically striking.\n\nFocal Subject (Left-Center Placement):\nOn the middle-left area (positioned high up between 45% and 70% vertical height), feature a retro red Japanese vending machine standing under a warm wooden eave with green potted plants.\n\nTime of day:\nmorning\n\nLighting:\ncool overcast rainy morning light, diffused gray-blue daylight, soft wet reflections, no direct harsh sunlight\n\nWeather:\nThe weather shown in the artwork must match: ממטרים.\nVisual atmosphere: clearly visible gentle falling rain streaks, overcast layered blue-gray rain clouds, wet glistening rooftops and foliage, soft rain mist, calm atmospheric rainy day mood.\n\nTemperature feel:\ncool crisp air, soft cool tones\n\nComposition:\nwide cinematic composition with clear depth, including foreground, midground, and background.\nKeep the image cohesive and natural, not like a collage.\nThe right side is reserved for Hebrew text overlay.\nCRITICAL ELEVATION RULE: Place the main focal subject HIGH UP in the middle-left area of the frame (strictly between 45% and 75% vertical height from the bottom). Absolutely NO focal subjects, benches, or main objects should rest on the ground level or bottom 35%, as the entire lower third of the screen is covered by UI cards.\nLeave the upper-right area visually calm and relatively low-detail for future text overlay.\nLeave a broad lower 35% area visually calm and free of main subjects, strictly reserved for forecast UI cards.\nDo not place tall or dominant elements such as trees, buildings, poles, animals, characters, or strong vertical focal points on the right side.\nThe bottom 25% to 35% of the image is a UI-covered area and will be hidden by forecast cards. Do NOT place important subjects, focal points, people, animals, or key scenic details in the lower area.\nAdd only subtle secondary details in the lower area, such as soft ground texture, gentle grass, or calm atmosphere.\n\nAmbient life:\nAdd a subtle sense of life with only minor background accents such as a few birds in the sky or tiny distant human silhouettes.\nKeep them secondary and unobtrusive.\n\nColor palette:\ncool slate blues, overcast grays, wet deep greens, soft silver rain highlights\n\nImportant:\ndo not draw any text, letters, numbers, icons, logos, watermarks, forecast cards, white panels, UI widgets, or interface elements.\nNo flat empty bands.\nNo collage.\nNo split layout.\nSingle cohesive image only.",
+    "size": "1536x1024",
+    "quality": "low"
   }
 }

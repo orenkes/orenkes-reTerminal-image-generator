@@ -30,15 +30,24 @@ export async function fetchBackground(args) {
   }
 
   if (provider === "openai") {
-    try {
-      const result = await fetchOpenAiBackground({
-        ...args,
-        locationName: args.locationName || process.env.LOCATION_NAME
-      });
-      if (result.localPath) return result;
-      console.warn("OpenAI background: no image file, trying fallback");
-    } catch (error) {
-      console.warn("OpenAI background failed:", error?.message || error);
+    let lastReason = "openai failed or skipped";
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      try {
+        const result = await fetchOpenAiBackground({
+          ...args,
+          locationName: args.locationName || process.env.LOCATION_NAME
+        });
+        if (result.localPath) return result;
+        lastReason = result.reason || "openai returned no image file";
+        console.warn(`OpenAI background (attempt ${attempt}): ${lastReason}`);
+        break;
+      } catch (error) {
+        lastReason = error?.message || String(error);
+        console.warn(`OpenAI background failed (attempt ${attempt}):`, lastReason);
+        if (attempt < 2) {
+          await new Promise(resolve => setTimeout(resolve, 2500));
+        }
+      }
     }
 
     const fallback = process.env.BACKGROUND_FALLBACK || "unsplash";
@@ -51,7 +60,7 @@ export async function fetchBackground(args) {
       }
     }
 
-    return gradientFallback("openai failed or skipped", "openai");
+    return gradientFallback(lastReason, "openai");
   }
 
   try {
