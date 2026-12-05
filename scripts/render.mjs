@@ -124,8 +124,7 @@ function heroSpotlight(hero) {
         <span>זריחה ${escapeHtml(hero.sunrise)}</span>
         <span class="hero-dot">·</span>
         <span>שקיעה ${escapeHtml(hero.sunset)}</span>
-        <span class="hero-dot">·</span>
-        <span>${escapeHtml(hero.wind)}</span>
+        <span class="hero-wind">${escapeHtml(hero.wind)}</span>
       </p>
       ${trend}
     </section>
@@ -249,9 +248,10 @@ export function buildHtml(payload) {
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
-        justify-content: flex-end;
+        justify-content: flex-start;
       }
       .hero-dot { opacity: 0.55; color: #64748b; }
+      .hero-wind { flex-basis: 100%; text-align: right; }
       .hero-trend {
         margin: 8px 0 0;
         font-size: 15px;
