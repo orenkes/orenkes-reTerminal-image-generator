@@ -3,6 +3,7 @@ import {
   copyFile,
   cp,
   mkdir,
+  mkdtemp,
   rename,
   readdir,
   readFile,
@@ -175,16 +176,15 @@ export async function rebuildCurrentHtml(options = {}) {
 function htmlForCurrentDisplay(data) {
   return buildHtml({
     weather: data.weather,
-    background: { ...data.background, imageUrl: "/current-bg.jpg" },
+    background: { ...data.background, imageUrl: data.background?.imageUrl ? "./current-bg.jpg" : null },
     generatedAt: data.generatedAt,
     slot: data.slot
   });
 }
 
-async function mirrorSlotToCurrent(config, slotPath, slot) {
+async function stageCurrent(config, slotPath, stageDir) {
   const bgPath = path.join(slotPath, "bg.jpg");
   const dataPath = path.join(slotPath, "data.json");
-  const stageDir = path.join(config.publicDir, ".__stage-current");
 
   if (!existsSync(dataPath)) {
     throw new Error(`missing data.json in ${slotPath}`);
@@ -193,25 +193,40 @@ async function mirrorSlotToCurrent(config, slotPath, slot) {
   const data = JSON.parse(await readFile(dataPath, "utf8"));
   const html = htmlForCurrentDisplay(data);
 
-  await rm(stageDir, { recursive: true, force: true });
   await mkdir(stageDir, { recursive: true });
-  try {
-    await writeFile(path.join(stageDir, "current.html"), html, "utf8");
-    if (existsSync(bgPath)) {
-      await copyFile(bgPath, path.join(stageDir, "current-bg.jpg"));
-    }
-    await copyFile(dataPath, path.join(stageDir, "current.json"));
-    await renderHtmlToPng({ rootDir: stageDir });
-
-    await rename(path.join(stageDir, "current.html"), path.join(config.publicDir, "current.html"));
-    await rename(path.join(stageDir, "current.json"), path.join(config.publicDir, "current.json"));
-    if (existsSync(path.join(stageDir, "current-bg.jpg"))) {
-      await rename(path.join(stageDir, "current-bg.jpg"), path.join(config.publicDir, "current-bg.jpg"));
-    }
-    await rename(path.join(stageDir, "current.png"), path.join(config.publicDir, "current.png"));
-  } finally {
-    await rm(stageDir, { recursive: true, force: true });
+  await writeFile(path.join(stageDir, "current.html"), html, "utf8");
+  if (existsSync(bgPath)) {
+    await copyFile(bgPath, path.join(stageDir, "current-bg.jpg"));
   }
+  await copyFile(dataPath, path.join(stageDir, "current.json"));
+  await renderHtmlToPng({ rootDir: stageDir });
+  if (!existsSync(path.join(stageDir, "current.png"))) {
+    throw new Error("weather render did not create current.png");
+  }
+}
+
+async function promoteCurrent(config, stageDir) {
+  for (const filename of ["current.html", "current.json", "current-bg.jpg", "current.png"]) {
+    const src = path.join(stageDir, filename);
+    const dest = path.join(config.publicDir, filename);
+    if (filename === "current-bg.jpg" && !existsSync(src)) {
+      await rm(dest, { force: true });
+    } else {
+      await rename(src, dest);
+    }
+  }
+}
+
+async function mirrorSlotToCurrent(config, slotPath, slot, stageDir) {
+  const ownStage = !stageDir;
+  if (ownStage) stageDir = await mkdtemp(path.join(config.publicDir, ".__stage-current-"));
+  try {
+    if (ownStage) await stageCurrent(config, slotPath, stageDir);
+    await promoteCurrent(config, stageDir);
+  } finally {
+    if (ownStage) await rm(stageDir, { recursive: true, force: true });
+  }
+  const data = JSON.parse(await readFile(path.join(slotPath, "data.json"), "utf8"));
   await rm(path.join(slotPath, "prompt.txt"), { force: true });
   await archiveSlotHistory(config, data.date, slot, slotPath);
 
@@ -220,72 +235,80 @@ async function mirrorSlotToCurrent(config, slotPath, slot) {
 }
 
 export async function generateWeatherSlot(slot, options = {}) {
+  if (!SLOTS.includes(slot)) throw new Error("invalid weather slot");
   const config = options.config || getConfig();
   const now = options.now || new Date();
   const dateKey = dateKeyForTimeZone(config.timeZone, now);
   const activate = options.activate !== false;
 
-  await cleanupOldDays(config, dateKey);
-
   const outDir = slotDir(config, dateKey, slot);
-  await mkdir(outDir, { recursive: true });
-
   const weather = await fetchWeather({
     lat: config.lat,
     lon: config.lon,
     locationName: config.locationName,
-    timeZone: config.timeZone
-  });
-
-  const background = await fetchBackground({
-    weather,
-    outputDir: outDir,
-    backgroundFileName: "bg.jpg",
-    locationName: config.locationName,
-    slot,
-    dateKey
-  });
-
-  const html = buildHtml({
-    weather,
-    background: { ...background, imageUrl: "bg.jpg" },
-    generatedAt: now.toISOString(),
-    slot
-  });
-
-  const payload = {
-    generatedAt: now.toISOString(),
-    date: dateKey,
-    slot,
-    locationName: config.locationName,
-    lat: config.lat,
-    lon: config.lon,
     timeZone: config.timeZone,
-    weather,
-    background
-  };
+    now
+  });
 
-  await writeFile(path.join(outDir, "index.html"), html, "utf8");
-  await writeFile(path.join(outDir, "data.json"), JSON.stringify(payload, null, 2) + "\n", "utf8");
-  await rm(path.join(outDir, "prompt.txt"), { force: true });
+  await mkdir(config.publicDir, { recursive: true });
+  const stageDir = await mkdtemp(path.join(config.publicDir, ".__stage-weather-"));
+  const stagedSlot = path.join(stageDir, "slot");
+  const stagedCurrent = path.join(stageDir, "current");
+  try {
+    await mkdir(stagedSlot);
+    const generatedBackground = await fetchBackground({
+      weather,
+      outputDir: stagedSlot,
+      backgroundFileName: "bg.jpg",
+      locationName: config.locationName,
+      slot,
+      dateKey
+    });
+    const background = {
+      ...generatedBackground,
+      localPath: generatedBackground.localPath ? path.join(outDir, "bg.jpg") : null,
+      imageUrl: generatedBackground.localPath ? "bg.jpg" : null
+    };
+    const html = buildHtml({ weather, background, generatedAt: now.toISOString(), slot });
+    const payload = {
+      generatedAt: now.toISOString(), date: dateKey, slot,
+      locationName: config.locationName, lat: config.lat, lon: config.lon,
+      timeZone: config.timeZone, weather, background
+    };
+    await writeFile(path.join(stagedSlot, "index.html"), html, "utf8");
+    await writeJson(path.join(stagedSlot, "data.json"), payload);
 
-  const manifest = await readManifest(config, dateKey);
-  manifest.slots[slot] = {
-    generatedAt: now.toISOString(),
-    path: slot,
-    summary: weather?.today?.summary || weather?.current?.summary
-  };
-  await writeManifest(config, dateKey, manifest);
+    // Do not replace either a published slot or the stable current files until
+    // the replacement PNG is ready. A failed fetch/render leaves old paths valid.
+    await stageCurrent(config, stagedSlot, stagedCurrent);
+    await mkdir(path.dirname(outDir), { recursive: true });
+    const previous = path.join(stageDir, "previous");
+    if (existsSync(outDir)) await rename(outDir, previous);
+    try {
+      await rename(stagedSlot, outDir);
+    } catch (error) {
+      if (existsSync(previous)) await rename(previous, outDir);
+      throw error;
+    }
 
-  let display = null;
-  if (activate) {
-    display = await activateWeatherSlot(slot, { config, dateKey, now });
+    const manifest = await readManifest(config, dateKey);
+    manifest.slots[slot] = {
+      generatedAt: now.toISOString(), path: slot, summary: weather.today.summary
+    };
+    await writeManifest(config, dateKey, manifest);
+
+    const display = activate
+      ? await activateWeatherSlot(slot, { config, dateKey, now, stageDir: stagedCurrent })
+      : null;
+    if (activate) await cleanupOldDays(config, dateKey);
+    return { payload, outDir, display, dateKey };
+  } finally {
+    await rm(stageDir, { recursive: true, force: true });
   }
-
-  return { payload, outDir, display, dateKey };
 }
 
 export async function activateWeatherSlot(slot, options = {}) {
+  if (!SLOTS.includes(slot)) throw new Error("invalid weather slot");
   const config = options.config || getConfig();
   const dateKey = options.dateKey || dateKeyForTimeZone(config.timeZone, options.now || new Date());
   const target = slotDir(config, dateKey, slot);
@@ -294,7 +317,7 @@ export async function activateWeatherSlot(slot, options = {}) {
     throw new Error(`slot not found for ${dateKey}/${slot}`);
   }
 
-  const archiveUrl = await mirrorSlotToCurrent(config, target, slot);
+  const archiveUrl = await mirrorSlotToCurrent(config, target, slot, options.stageDir);
   const state = await writeDisplayState(config, {
     date: dateKey,
     mode: "weather",
@@ -315,6 +338,7 @@ export async function showAlternateContent(input, options = {}) {
   const durationMs = (options.durationMinutes ?? config.alternateMinutes) * 60 * 1000;
 
   const stateBefore = await readDisplayState(config);
+  const revertDate = stateBefore.revertDate || stateBefore.date || dateKey;
   const revertSlot =
     options.revertSlot ||
     stateBefore.revertSlot ||
@@ -365,6 +389,7 @@ export async function showAlternateContent(input, options = {}) {
     archiveUrl: `/days/${dateKey}/alternate/${altId}/index.html`,
     revertAt,
     revertSlot,
+    revertDate,
     alternateId: altId
   });
 
@@ -380,7 +405,7 @@ export async function processRevertIfDue(options = {}) {
   if (new Date(state.revertAt).getTime() > now.getTime()) return null;
 
   const slot = state.revertSlot || preferredWeatherSlot(now, config);
-  const dateKey = state.date || dateKeyForTimeZone(config.timeZone, now);
+  const dateKey = state.revertDate || state.date || dateKeyForTimeZone(config.timeZone, now);
   return activateWeatherSlot(slot, { config, dateKey, now });
 }
 
@@ -391,8 +416,6 @@ export async function runScheduledGeneration(options = {}) {
   const hour = hourInTimeZone(config.timeZone, now);
   const manifest = await readManifest(config, dateKey);
   const actions = [];
-
-  await cleanupOldDays(config, dateKey);
 
   const state = await readDisplayState(config);
   if (state.mode === "alternate") {

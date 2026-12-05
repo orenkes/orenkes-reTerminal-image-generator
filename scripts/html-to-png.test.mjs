@@ -26,7 +26,7 @@ await writeFile(
   "utf8"
 );
 
-await renderHtmlToPng({ rootDir: tempDir, env: {} });
+await renderHtmlToPng({ rootDir: tempDir, env: process.env.CHROME_PATH ? { CHROME_PATH: process.env.CHROME_PATH } : {} });
 assert.ok(existsSync(path.join(tempDir, "current.png")), "Expected screenshot PNG to exist");
 
 await rm(tempDir, { recursive: true, force: true });

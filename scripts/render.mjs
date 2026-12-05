@@ -85,7 +85,7 @@ function todaySection(today) {
     <section class="dock-cell dock-today glass-card">
       <div class="today-top">
         <div class="dock-day-label">היום</div>
-        <p class="today-meta"><span>טמפ׳ ${escapeHtml(today.tempRange)}°</span><span class="meta-dot">·</span><span>לחות ${escapeHtml(String(today.humidity))}%</span></p>
+        <p class="today-meta"><span>טמפ׳ ${escapeHtml(today.tempRange)}°</span>${Number.isFinite(today.humidity) ? `<span class="meta-dot">·</span><span>לחות ממוצעת ${escapeHtml(String(today.humidity))}%</span>` : ""}</p>
       </div>
       <div class="today-periods">${periods}</div>
     </section>

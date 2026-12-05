@@ -2,10 +2,10 @@ name: Daily Weather Publish
 
 on:
   schedule:
-    # 04:00 Israel Time (Winter UTC+2) -> 02:00 UTC
-    - cron: '0 2 * * *'
-    # 18:00 Israel Time (Winter UTC+2) -> 16:00 UTC
-    - cron: '0 16 * * *'
+    - cron: '7 4 * * *'
+      timezone: 'Asia/Jerusalem'
+    - cron: '7 18 * * *'
+      timezone: 'Asia/Jerusalem'
   workflow_dispatch:
     inputs:
       slot:
@@ -27,6 +27,7 @@ concurrency:
 
 jobs:
   publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
@@ -51,19 +52,42 @@ jobs:
 
       - name: Publish weather
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.slot }}" != "auto" ]; then
-            SLOT="${{ inputs.slot }}"
+          set -eu
+          HOUR=$(TZ=Asia/Jerusalem date +%H)
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            case "$SCHEDULE" in
+              '7 4 * * *')
+                if [ "$HOUR" -lt 4 ] || [ "$HOUR" -ge 18 ]; then
+                  echo "Skipping morning forecast outside its local display window."
+                  exit 0
+                fi
+                SLOT=morning
+                ;;
+              '7 18 * * *')
+                if [ "$HOUR" -lt 18 ]; then
+                  echo "Skipping evening forecast after its local day ended."
+                  exit 0
+                fi
+                SLOT=evening
+                ;;
+              *)
+                echo "Unknown weather schedule: $SCHEDULE" >&2
+                exit 1
+                ;;
+            esac
+          elif [ "$REQUESTED_SLOT" != "auto" ]; then
+            SLOT="$REQUESTED_SLOT"
+          elif [ "$HOUR" -ge 18 ]; then
+            SLOT=evening
           else
-            HOUR=$(date -u +%H)
-            if [ "$HOUR" -ge 12 ]; then
-              SLOT="evening"
-            else
-              SLOT="morning"
-            fi
+            SLOT=morning
           fi
           echo "Selected slot: $SLOT"
           npm run "publish:$SLOT"
         env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          REQUESTED_SLOT: ${{ inputs.slot }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           BACKGROUND_PROVIDER: openai
           BACKGROUND_OPENAI_MODEL: gpt-image-2.6-flare
