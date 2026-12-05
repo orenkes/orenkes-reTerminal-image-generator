@@ -43,7 +43,7 @@ export async function renderHtmlToPng({
   const htmlPath = path.join(rootDir, htmlFile);
   const renderedHtmlPath = path.join(rootDir, `.__render-${htmlFile}`);
   const html = await readFile(htmlPath, "utf8");
-  const rewrittenHtml = html.replaceAll("/current-bg.jpg", "current-bg.jpg");
+  const rewrittenHtml = html.replace(/url\((['"]?)\/current-bg\.jpg\1\)/g, "url($1current-bg.jpg$1)");
   await writeFile(renderedHtmlPath, rewrittenHtml, "utf8");
 
   try {
