@@ -5,6 +5,11 @@
       "generatedAt": "2026-12-17T08:19:42.940Z",
       "path": "morning",
       "summary": "סופת רעמים"
+    },
+    "evening": {
+      "generatedAt": "2026-12-17T20:31:14.086Z",
+      "path": "evening",
+      "summary": "סופת רעמים"
     }
   },
   "alternates": []
