@@ -5,6 +5,11 @@
       "generatedAt": "2026-12-19T07:45:52.860Z",
       "path": "morning",
       "summary": "מעונן"
+    },
+    "evening": {
+      "generatedAt": "2026-12-19T19:46:29.415Z",
+      "path": "evening",
+      "summary": "מעונן"
     }
   },
   "alternates": []
