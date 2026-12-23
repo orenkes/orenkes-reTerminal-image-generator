@@ -1,10 +1,10 @@
 {
   "date": "2026-12-23",
   "mode": "weather",
-  "slot": "morning",
-  "archiveUrl": "/days/2026-12-23/morning/index.html",
+  "slot": "evening",
+  "archiveUrl": "/days/2026-12-23/evening/index.html",
   "revertAt": null,
   "revertSlot": null,
   "alternateId": null,
-  "updatedAt": "2026-12-23T08:41:22.574Z"
+  "updatedAt": "2026-12-23T21:16:29.392Z"
 }
